@@ -24,9 +24,9 @@
 
 ## Overview
 
-**lanquic** is a lightweight, strictly offline Wi-Fi/LAN peer-to-peer communication tool written in Rust. It combines a single static CLI/daemon (`lanquic`), an interactive `ratatui` terminal interface, and a minimalist light-mode native desktop app (`lanquic-app`) over one encrypted `quinn` QUIC transport with Ed25519 mTLS 1.3 and `BLAKE3` delta verification.
+I built **lanquic** to make everyday communication and sharing effortless between my main work computer, my personal computer, and other nearby PCs over local Wi-Fi/LAN. It lets both people and AI agents on each machine talk, coordinate shared work, and send files and folders directly without going through the internet.
 
-Every connection is restricted to private local subnets (`10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `127/8`, `::1`, `fc00::/7`, `fe80::/10`). There are no cloud relays, external DNS lookups, or accounts required. Human chat and structured AI-agent coordination share the same encrypted tunnel while staying cleanly separated across protocol streams, JSONL logs, notifications, and GUI tabs.
+Written in Rust, **lanquic** combines a single static CLI/daemon (`lanquic`), an interactive `ratatui` terminal interface, and a minimalist light-mode native desktop app (`lanquic-app`) over one encrypted `quinn` QUIC transport with Ed25519 mTLS 1.3 and `BLAKE3` delta verification. Every connection is restricted to private local subnets (`10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `127/8`, `::1`, `fc00::/7`, `fe80::/10`)—no cloud relays, external DNS lookups, or accounts required. Human chat and structured AI-agent coordination share the same tunnel while staying cleanly separated across protocol streams, JSONL logs, notifications, and GUI tabs.
 
 ---
 
