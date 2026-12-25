@@ -1,0 +1,18 @@
+name: Feature request
+description: Propose an improvement for lanquic, the agent bus, or lanquic-app
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow would this improve on your local Wi-Fi/LAN?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the CLI flag, protocol addition, or GUI behavior you envision.
+    validations:
+      required: true

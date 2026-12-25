@@ -1,0 +1,17 @@
+# Build artifacts and local binaries
+/target/
+/lanquic
+/lanquic-app
+
+# Archives, partial transfers, logs, and scratch files
+*.tar.gz
+*.tar.zst
+*.zip
+*.part
+*.jsonl
+.agent_cursor
+
+# OS, editor, and docs build output
+.DS_Store
+*.swp
+/site/
