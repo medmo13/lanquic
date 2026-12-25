@@ -28,6 +28,10 @@ I built **lanquic** to make everyday communication and sharing effortless betwee
 
 Written in Rust, **lanquic** combines a single static CLI/daemon (`lanquic`), an interactive `ratatui` terminal interface, and a minimalist light-mode native desktop app (`lanquic-app`) over one encrypted `quinn` QUIC transport with Ed25519 mTLS 1.3 and `BLAKE3` delta verification. Every connection is restricted to private local subnets (`10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `127/8`, `::1`, `fc00::/7`, `fe80::/10`)—no cloud relays, external DNS lookups, or accounts required. Human chat and structured AI-agent coordination share the same tunnel while staying cleanly separated across protocol streams, JSONL logs, notifications, and GUI tabs.
 
+<p align="center">
+  <img src="assets/lanquic_demo.gif" alt="lanquic offline chat, file transfer, and agent approval demo" width="840"/>
+</p>
+
 ---
 
 ## Key Capabilities

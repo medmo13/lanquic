@@ -61,6 +61,8 @@ struct Args {
     inbox: Option<PathBuf>,
     #[arg(long)]
     screenshot: Option<PathBuf>,
+    #[arg(long)]
+    tab: Option<String>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -413,6 +415,7 @@ impl LanQuicApp {
         cc: &eframe::CreationContext<'_>,
         settings: GuiSettings,
         screenshot_path: Option<PathBuf>,
+        initial_tab: Tab,
         rt: Arc<tokio::runtime::Runtime>,
         node: Arc<LanNode>,
     ) -> Self {
@@ -491,7 +494,7 @@ impl LanQuicApp {
             node_ev_task,
             tx,
             rx,
-            tab: Tab::Chat,
+            tab: initial_tab,
             peers: Vec::new(),
             manual_peers: Vec::new(),
             favorites: load_favorites(),
@@ -548,6 +551,9 @@ impl LanQuicApp {
         app.load_agent_history();
         app.poll_inbox_file();
         app.poll_agent_bus_file();
+        if app.selected_addr.is_none() {
+            app.selected_addr = app.favorites.first().map(|p| p.addr);
+        }
         app.feed.sort_by_key(|item| item.ts_ms());
         app.agent_feed.sort_by_key(|item| item.ts_ms);
         app.startup_done = true;
@@ -2786,9 +2792,9 @@ impl LanQuicApp {
                                             pill(ui, item.env.msg_type.label(), fg, bg);
                                             ui.label(
                                                 RichText::new(if item.outgoing {
-                                                    format!("→ {}", item.peer)
+                                                    format!("to {}", item.peer)
                                                 } else {
-                                                    format!("← {}", item.peer)
+                                                    format!("from {}", item.peer)
                                                 })
                                                 .size(11.0)
                                                 .strong()
@@ -3155,30 +3161,31 @@ fn draw_whatsapp_item(
                     .corner_radius(CornerRadius::same(13))
                     .inner_margin(Margin::symmetric(13, 10))
                     .show(ui, |ui| {
-                        ui.set_max_width(max_w.min(440.0));
-                        ui.horizontal(|ui| {
-                            pill(ui, ext_label, ext_fg, ext_bg);
-                            ui.vertical(|ui| {
-                                ui.spacing_mut().item_spacing.y = 1.0;
-                                ui.label(
-                                    RichText::new(file_name)
-                                        .size(13.0)
-                                        .strong()
-                                        .color(TEXT_DARK),
-                                );
-                                ui.label(
-                                    RichText::new(format!(
-                                        "{} · {} · blake3:{} · {}",
-                                        if *outgoing { "Sent" } else { "Received" },
-                                        fmt_bytes(*bytes),
-                                        blake3_short,
-                                        format_time(*ts_ms)
-                                    ))
-                                    .size(10.5)
-                                    .color(TEXT_MUTED),
-                                );
-                            });
-                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.set_max_width(max_w.min(460.0));
+                        ui.with_layout(Layout::top_down(Align::LEFT), |ui| {
+                            ui.horizontal(|ui| {
+                                pill(ui, ext_label, ext_fg, ext_bg);
+                                ui.vertical(|ui| {
+                                    ui.spacing_mut().item_spacing.y = 1.0;
+                                    ui.label(
+                                        RichText::new(file_name)
+                                            .size(13.0)
+                                            .strong()
+                                            .color(TEXT_DARK),
+                                    );
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "{} · {} · blake3:{} · {}",
+                                            if *outgoing { "Sent" } else { "Received" },
+                                            fmt_bytes(*bytes),
+                                            blake3_short,
+                                            format_time(*ts_ms)
+                                        ))
+                                        .size(10.5)
+                                        .color(TEXT_MUTED),
+                                    );
+                                });
+                                ui.add_space(8.0);
                                 if *skipped > 0 {
                                     pill(
                                         ui,
@@ -3190,46 +3197,46 @@ fn draw_whatsapp_item(
                                     pill(ui, &format!("{mb_per_sec:.1} MB/s"), TEAL, TEAL_SOFT);
                                 }
                             });
-                        });
-                        if let Some(p) = saved_path {
-                            let path_buf = PathBuf::from(p);
-                            if let Some(tex) = thumb {
-                                ui.add_space(6.0);
-                                let raw = tex.size_vec2();
-                                let scale = (300.0 / raw.x.max(1.0))
-                                    .min(200.0 / raw.y.max(1.0))
-                                    .min(1.0);
-                                let img_widget = egui::Image::new(tex)
-                                    .fit_to_exact_size(raw * scale)
-                                    .corner_radius(CornerRadius::same(8))
-                                    .sense(egui::Sense::click());
-                                if ui
-                                    .add(img_widget)
-                                    .on_hover_text("Click to open full image")
-                                    .clicked()
-                                {
-                                    let _ = Command::new("xdg-open").arg(&path_buf).spawn();
-                                }
-                            }
-                            ui.add_space(6.0);
-                            ui.horizontal(|ui| {
-                                if bubble_action_btn(ui, "Open") {
-                                    let _ = Command::new("xdg-open").arg(&path_buf).spawn();
-                                }
-                                if bubble_action_btn(ui, "Folder") {
-                                    if let Some(dir) = path_buf.parent() {
-                                        let _ = Command::new("xdg-open").arg(dir).spawn();
+                            if let Some(p) = saved_path {
+                                let path_buf = PathBuf::from(p);
+                                if let Some(tex) = thumb {
+                                    ui.add_space(6.0);
+                                    let raw = tex.size_vec2();
+                                    let scale = (340.0 / raw.x.max(1.0))
+                                        .min(200.0 / raw.y.max(1.0))
+                                        .min(1.0);
+                                    let img_widget = egui::Image::new(tex)
+                                        .fit_to_exact_size(raw * scale)
+                                        .corner_radius(CornerRadius::same(8))
+                                        .sense(egui::Sense::click());
+                                    if ui
+                                        .add(img_widget)
+                                        .on_hover_text("Click to open full image")
+                                        .clicked()
+                                    {
+                                        let _ = Command::new("xdg-open").arg(&path_buf).spawn();
                                     }
                                 }
-                                if path_buf.exists() && bubble_action_btn(ui, "Forward") {
-                                    actions.push(BubbleAction::Forward(ForwardPayload::File {
-                                        file_name: file_name.clone(),
-                                        path: path_buf,
-                                    }));
-                                }
-                                let _ = id;
-                            });
-                        }
+                                ui.add_space(6.0);
+                                ui.horizontal(|ui| {
+                                    if bubble_action_btn(ui, "Open") {
+                                        let _ = Command::new("xdg-open").arg(&path_buf).spawn();
+                                    }
+                                    if bubble_action_btn(ui, "Folder") {
+                                        if let Some(dir) = path_buf.parent() {
+                                            let _ = Command::new("xdg-open").arg(dir).spawn();
+                                        }
+                                    }
+                                    if path_buf.exists() && bubble_action_btn(ui, "Forward") {
+                                        actions.push(BubbleAction::Forward(ForwardPayload::File {
+                                            file_name: file_name.clone(),
+                                            path: path_buf,
+                                        }));
+                                    }
+                                    let _ = id;
+                                });
+                            }
+                        });
                     });
             });
         }
@@ -3833,6 +3840,11 @@ fn main() -> Result<()> {
         settings.inbox_dir = i.display().to_string();
     }
     let screenshot_path = args.screenshot;
+    let initial_tab = match args.tab.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("agents") | Some("agent") => Tab::Agents,
+        Some("inbox") => Tab::Inbox,
+        _ => Tab::Chat,
+    };
 
     let rt = Arc::new(tokio::runtime::Runtime::new()?);
     let identity = Identity::load_or_create(&default_config_dir())?;
@@ -3871,6 +3883,7 @@ fn main() -> Result<()> {
                 cc,
                 settings,
                 screenshot_path,
+                initial_tab,
                 rt_c,
                 node_c,
             )))
